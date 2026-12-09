@@ -1,23 +1,25 @@
 # SAS Viya 4 Infrastructure as Code (IaC) for Microsoft Azure
 
 ## Table of Contents
-- [Overview](#overview)
-- [Prerequisites](#prerequisites)
-   - [Technical Prerequisites](#technical-prerequisites)
-   - [Terraform Requirements](#terraform-requirements)
-   - [Docker Requirements](#docker-requirements)
-- [Getting Started](#getting-started)
-   - [Clone this Project](#clone-this-project)
-   - [Authenticating Terraform to Access Microsoft Azure](#authenticating-terraform-to-access-microsoft-azure)
-   - [Customizing Input Values](#customizing-input-values)
-- [Creating and Managing the Cloud Resources](#creating-and-managing-the-cloud-resources)
-- [Troubleshooting](#troubleshooting)
-- [Security](#security)
-- [Contributing](#contributing)
-- [License](#license)
-- [Additional Resources](#additional-resources)
-   - [Azure Resources](#azure-resources)
-   - [Terraform Resources](#terraform-resources)
+- [SAS Viya 4 Infrastructure as Code (IaC) for Microsoft Azure](#sas-viya-4-infrastructure-as-code-iac-for-microsoft-azure)
+  - [Table of Contents](#table-of-contents)
+  - [Overview](#overview)
+  - [Prerequisites](#prerequisites)
+    - [Technical Prerequisites](#technical-prerequisites)
+      - [Terraform Requirements:](#terraform-requirements)
+      - [Docker Requirements:](#docker-requirements)
+  - [Getting Started](#getting-started)
+    - [Clone this Project](#clone-this-project)
+    - [Authenticating Terraform to Access Microsoft Azure](#authenticating-terraform-to-access-microsoft-azure)
+    - [Customizing Input Values](#customizing-input-values)
+  - [Creating and Managing the Cloud Resources](#creating-and-managing-the-cloud-resources)
+    - [Troubleshooting](#troubleshooting)
+  - [Security](#security)
+  - [Contributing](#contributing)
+  - [License](#license)
+  - [Additional Resources](#additional-resources)
+    - [Azure Resources](#azure-resources)
+    - [Terraform Resources](#terraform-resources)
 
 ## Overview
 
@@ -85,7 +87,7 @@ Access to an **Azure Subscription** and an [**Identity**](./docs/user/TerraformA
 
 #### Terraform Requirements:
 - [Terraform](https://www.terraform.io/downloads.html) - v1.10.5
-- [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl) - v1.35.6
+- [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl) - v1.36.7
 - [jq](https://stedolan.github.io/jq/) - v1.6
 - [Azure CLI](https://docs.microsoft.com/en-us/cli/azure) - (optional - useful as an alternative to the Azure Portal) - v2.70.0
 

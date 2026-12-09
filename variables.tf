@@ -189,7 +189,7 @@ variable "default_nodepool_vm_type" {
 variable "kubernetes_version" {
   description = "The AKS cluster K8s version"
   type        = string
-  default     = "1.35"
+  default     = "1.36"
 }
 
 variable "default_nodepool_max_nodes" {
