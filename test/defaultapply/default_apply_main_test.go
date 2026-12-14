@@ -19,6 +19,7 @@ func TestApplyDefaultMain(t *testing.T) {
 	testApplyVirtualMachine(t, plan)
 	testApplyAKSCluster(t, plan)
 	testApplyNFSDisks(t, plan)
+	testApplyNFSStorage(t, plan)
 	testApplyNetwork(t, plan)
 	testApplyJumpPublicIP(t, plan)
 	testApplyNodePools(t, plan)
