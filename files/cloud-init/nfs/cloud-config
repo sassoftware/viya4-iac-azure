@@ -8,6 +8,7 @@ system_info:
 #
 bootcmd:
   - while [ `find /dev/disk/azure/scsi1/ -type l | wc -l` -lt 4 ]; do sleep 5; done
+  - udevadm settle
 
 #
 # First we'll update the repo and then update the OS.
@@ -20,6 +21,7 @@ package_upgrade: true
 #
 packages:
   - nfs-kernel-server
+  - lvm2
 
 #
 # Create mount directories
@@ -39,18 +41,20 @@ runcmd:
   - systemctl enable rpc-statd
   - systemctl start rpc-statd
   #
-  # Create Raid5 Array
+  # Create Raid5 Array - sort the disk paths once and reuse the same list for
+  # pvcreate/vgcreate so the disk order is always consistent within a boot
   #
-  - pvcreate $(find /dev/disk/azure/scsi1/ -type l | xargs)
-  - vgcreate data-vg01 $(find /dev/disk/azure/scsi1/ -type l | xargs)
+  - disks=$(find /dev/disk/azure/scsi1/ -type l | sort | xargs)
+  - pvcreate $disks
+  - vgcreate data-vg01 $disks
   - lvcreate --type raid5 --extents 100%FREE --stripes 3 --name data-lv01 data-vg01
+  - udevadm settle
   - mkfs -t ext4 /dev/data-vg01/data-lv01
   #
   # Update /etc/fstab
   #
-  - device=`lsblk -r | grep lvm | cut -d " " -f1 | grep -v "_"`
   - mntDir='/export'
-  - deviceUUID=`sudo blkid /dev/mapper/$device | sed -r 's/.*UUID="([^"]*).*"/\1/g'`
+  - deviceUUID=`sudo blkid -s UUID -o value /dev/data-vg01/data-lv01`
   - echo "UUID=$deviceUUID $mntDir auto defaults,acl,nofail 0 2" | sudo tee -a /etc/fstab > /dev/null
   - mount -a
   #
