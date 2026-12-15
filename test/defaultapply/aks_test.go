@@ -53,7 +53,7 @@ func testApplyAKSCluster(t *testing.T, plan *terraform.PlanStruct) {
 			ActualRetriever:   helpers.RetrieveFromStruct(cluster, "ManagedClusterProperties", "NodeResourceGroup"),
 			Message:           "AKS node resource group does not match plan",
 		},
-		// Azure may normalize "1.35" → "1.35.x"; assert the plan version is a prefix of the live version
+		// Azure may normalize "1.36" → "1.36.x"; assert the plan version is a prefix of the live version
 		"aksKubernetesVersionTest": {
 			ExpectedRetriever: helpers.RetrieveFromPlan(plan, aksResourceMapName, "{$.kubernetes_version}"),
 			ActualRetriever:   helpers.RetrieveFromStruct(cluster, "ManagedClusterProperties", "KubernetesVersion"),
