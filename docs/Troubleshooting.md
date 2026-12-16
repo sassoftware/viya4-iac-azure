@@ -7,6 +7,7 @@
   - [Not able to access AKS with kubectl](#not-able-to-access-aks-with-kubectl)
   - [Azure NetApp Files creation fails](#azure-netapp-files-creation-fails)
   - [Azure NetApp NFSv3 volume file lock issue](#azure-netapp-nfsv3-volume-file-lock-issue)
+  - [Data disk attachment fails with ConflictingConcurrentWriteNotAllowed](#data-disk-attachment-fails-with-conflictingconcurrentwritenotallowed)
 
 ##  Kubernetes Version is not supported in Azure region
 ```bash
@@ -87,3 +88,29 @@ There are two options to avoid this issue:
    storage_type = "ha"
    netapp_protocols = ["NFSv4.1"]
    ``` 
+
+## Data disk attachment fails with ConflictingConcurrentWriteNotAllowed
+
+```bash
+Error: creating/attaching Managed Disk "prefix-nfs-disk04" (Virtual Machine Name: "prefix-nfs-vm"): performing CreateOrUpdate: unexpected status 409 (409 Conflict) with error: ConflictingConcurrentWriteNotAllowed: The operation was interrupted by a conflicting concurrent write on the same entity. Please retry later.
+
+  with module.nfs[0].azurerm_virtual_machine_data_disk_attachment.vm_data_disk_attach[3],
+  on modules/azurerm_vm/main.tf line 50, in resource "azurerm_virtual_machine_data_disk_attachment" "vm_data_disk_attach":
+  50: resource "azurerm_virtual_machine_data_disk_attachment" "vm_data_disk_attach" {
+```
+
+### Cause:
+
+The NFS VM's 4 data disks (`modules/azurerm_vm/main.tf`) are each attached with a separate `azurerm_virtual_machine_data_disk_attachment` resource. Attaching a data disk is implemented by Azure as an update to the Virtual Machine resource itself, so when Terraform's default parallelism (10) lets multiple disk attachments run at the same time against the *same* VM, the Azure Resource Manager API rejects all but one of the simultaneous writes with a `409 ConflictingConcurrentWriteNotAllowed`. This is a known limitation of the Azure API/azurerm provider combination (not specific to this module) that also affects other resources which share a single parent resource (e.g. NICs, subnets). Terraform does not automatically retry this error.
+
+### Resolution:
+
+1. Simply re-running `terraform apply` (or re-running the pipeline) usually succeeds, since the disks that were already attached are recorded in state and only the failed attachment(s) need to be retried.
+2. To avoid the conflict altogether, reduce the parallelism Terraform uses so fewer operations run concurrently, e.g.:
+   ```bash
+   terraform apply -parallelism=4 -var-file=sample-input.tfvars
+   ```
+   or, when running via the `viya4-iac-azure` Docker image, set the equivalent environment variable so it doesn't need to be added to every command:
+   ```bash
+   export TF_CLI_ARGS_apply="-parallelism=4"
+   ```

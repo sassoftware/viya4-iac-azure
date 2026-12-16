@@ -50,7 +50,7 @@ jobs:
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v4
       with:
-        terraform_version: "^1.10.5"
+        terraform_version: "^1.17.3"
         terraform_wrapper: false
 
     - name: Setup TFLint
